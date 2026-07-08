@@ -1,0 +1,127 @@
+.hh-reactions-admin-picker {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    padding: 16px;
+}
+
+.hh-reactions-admin-selected-wrap {
+    margin-bottom: 16px;
+}
+
+.hh-reactions-admin-selected-label {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.hh-reactions-admin-selected-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+    background: var(--hh-background-color-secondary, #f8f9fa);
+}
+
+.hh-reactions-admin-selected-empty {
+    color: #888;
+    font-size: 13px;
+    align-self: center;
+}
+
+.hh-reactions-admin-selected-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 10px;
+    border: 1px solid var(--hh-background3, #d7d7d7);
+    border-radius: 999px;
+    background: #fff;
+}
+
+.hh-reactions-admin-selected-emoji {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.hh-reactions-admin-selected-label-text {
+    font-size: 12px;
+    color: #666;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hh-reactions-admin-remove {
+    border: 0;
+    background: transparent;
+    color: #999;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+}
+
+.hh-reactions-admin-remove:hover {
+    color: #333;
+}
+
+.hh-reactions-admin-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.hh-reactions-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+    gap: 6px;
+    max-height: 360px;
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: #fafafa;
+}
+
+.hh-reactions-admin-emoji-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+}
+
+.hh-reactions-admin-emoji-btn:hover {
+    border-color: var(--bs-accent, var(--accent, #21A1B3));
+    transform: scale(1.05);
+}
+
+.hh-reactions-admin-emoji-btn.is-selected {
+    border-color: var(--bs-accent, var(--accent, #21A1B3));
+    background: rgba(33, 161, 179, 0.08);
+}
+
+.hh-reactions-admin-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #888;
+    padding: 24px 12px;
+}
+
+@media (max-width: 767px) {
+    .hh-reactions-admin-toolbar {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,5 @@
+/vendor/
+/phpstan-baseline.neon
+.php-cs-fixer.cache
+.phpunit.cache
+.DS_Store

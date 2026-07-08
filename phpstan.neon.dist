@@ -1,0 +1,18 @@
+parameters:
+    level: 10
+    dynamicConstantNames:
+        - YII_DEBUG
+    paths:
+        - .
+    excludePaths:
+        - vendor
+        - messages
+        - views
+        - widgets/views
+        - phpstan
+        - tests
+        - migrations
+    bootstrapFiles:
+        - phpstan/stubs/yii2.php
+        - phpstan/stubs/humhub.php
+        - phpstan/stubs/yii-app.php
