@@ -139,6 +139,13 @@ class Html
     /**
      * @param array<string, mixed> $options
      */
+    public static function tag(string $name, string $content = '', array $options = []): string
+    {
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
     public static function checkbox(string $name, bool $checked = false, array $options = []): string
     {
     }
@@ -556,6 +563,9 @@ class ContentActiveRecord extends \humhub\components\ActiveRecord
     /** @var \humhub\modules\content\models\Content|null */
     public $content;
 
+    /** @var \humhub\modules\user\models\User|null */
+    public $owner;
+
     public function getUniqueId(): string
     {
     }
@@ -567,14 +577,28 @@ class ContentActiveRecord extends \humhub\components\ActiveRecord
     public function getPrimaryKey($asArray = false)
     {
     }
+
+    public function getFollowersWithNotificationQuery(): \humhub\modules\user\components\ActiveQueryUser
+    {
+    }
 }
 
 class ContentAddonActiveRecord extends ContentActiveRecord
 {
+    /** @var \humhub\modules\user\models\User|null */
+    public $user;
+
+    /**
+     * @return ContentActiveRecord|ContentAddonActiveRecord|null
+     */
+    public function getSource()
+    {
+    }
+
     /**
      * @param array<string, mixed> $changedAttributes
      */
-    public function afterSave($insert, $changedAttributes): bool
+    public function afterSave($insert, $changedAttributes)
     {
     }
 
@@ -595,6 +619,14 @@ class Content
     }
 
     public function isArchived(): bool
+    {
+    }
+
+    public function getUrl($scheme = true): string
+    {
+    }
+
+    public function getPolymorphicRelation(): \humhub\modules\content\components\ContentActiveRecord
     {
     }
 }
@@ -655,10 +687,203 @@ class User extends \humhub\components\ActiveRecord
     public const USERGROUP_USER = 'user';
     public const USERGROUP_GUEST = 'guest';
 
+    public string $displayName = '';
+
+    public function is(self $user): bool
+    {
+    }
+
     /**
      * @return \yii\db\ActiveQuery
      */
     public static function find()
+    {
+    }
+}
+
+namespace humhub\modules\user\components;
+
+class ActiveQueryUser extends \yii\db\ActiveQuery
+{
+}
+
+namespace humhub\modules\notification\components;
+
+class NotificationCategory
+{
+    public string $id = '';
+
+    public function getDescription(): string
+    {
+    }
+
+    public function getTitle(): string
+    {
+    }
+}
+
+class BaseNotification extends \humhub\components\SocialActivity
+{
+    public string $moduleId = '';
+
+    public string $viewName = '';
+
+    public int $groupCount = 0;
+
+    /** @var array<string, mixed>|null */
+    public $payload = null;
+
+    /** @var \humhub\modules\notification\models\Notification */
+    public $record;
+
+    /** @var \humhub\modules\user\models\User */
+    public $originator;
+
+    /** @var object */
+    public $source;
+
+    /**
+     * @return static
+     */
+    public static function instance()
+    {
+    }
+
+    /**
+     * @return $this
+     */
+    public function from(\humhub\modules\user\models\User $originator)
+    {
+    }
+
+    /**
+     * @return $this
+     */
+    public function about(object $source)
+    {
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return $this
+     */
+    public function payload($payload)
+    {
+    }
+
+    /**
+     * @param ActiveQueryUser|array<int, \humhub\modules\user\models\User> $query
+     */
+    public function sendBulk($query): void
+    {
+    }
+
+    public function getGroupKey(): ?string
+    {
+    }
+
+    public function getMailSubject(): string
+    {
+    }
+
+    public function html(): string
+    {
+    }
+
+    public function getUrl(): string
+    {
+    }
+
+    protected function category(): ?NotificationCategory
+    {
+    }
+
+    /**
+     * @param object|null $record
+     */
+    public function getContentInfo($record, bool $link = false): string
+    {
+    }
+
+    public function getGroupUserDisplayNames(bool $html = true): string
+    {
+    }
+
+    public function getSpace(): ?\humhub\modules\space\models\Space
+    {
+    }
+}
+
+namespace humhub\modules\notification\models;
+
+class Notification extends \humhub\components\ActiveRecord
+{
+    /** @var \humhub\modules\user\models\User */
+    public $user;
+}
+
+namespace humhub\components;
+
+class SocialActivity
+{
+    /**
+     * @return $this
+     */
+    public function about(object $source)
+    {
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     * @return array<string, mixed>
+     */
+    public function getViewParams($params = [])
+    {
+    }
+
+    /**
+     * @param mixed $record
+     */
+    public function getContentInfo($record, bool $link = false): string
+    {
+    }
+
+    public function getUrl(): string
+    {
+    }
+}
+
+namespace humhub\modules\activity\interfaces;
+
+interface ConfigurableActivityInterface
+{
+    public function getTitle();
+
+    public function getDescription();
+}
+
+namespace humhub\modules\activity\components;
+
+class BaseActivity extends \humhub\components\SocialActivity
+{
+    public $moduleId = '';
+
+    public $viewName = '';
+
+    /** @var object */
+    public $source;
+
+    /**
+     * @return static
+     */
+    public static function instance()
+    {
+    }
+
+    /**
+     * @return $this
+     */
+    public function create()
     {
     }
 }
@@ -685,6 +910,8 @@ class Space
     public const USERGROUP_MEMBER = 'member';
     public const USERGROUP_USER = 'user';
     public const USERGROUP_GUEST = 'guest';
+
+    public string $displayName = '';
 }
 
 namespace humhub\widgets;

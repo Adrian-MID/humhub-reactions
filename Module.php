@@ -6,6 +6,7 @@ use humhub\components\Module as BaseModule;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\humhubreactions\models\forms\ConfigureForm;
+use humhub\modules\humhubreactions\notifications\NewReaction;
 use humhub\modules\humhubreactions\permissions\CanReact;
 use Yii;
 use yii\helpers\Url;
@@ -18,6 +19,17 @@ class Module extends BaseModule
     public function getConfigUrl(): string
     {
         return Url::to(['/humhub-reactions/admin/index']);
+    }
+
+    /**
+     * @inheritdoc
+     * @return list<class-string>
+     */
+    public function getNotifications(): array
+    {
+        return [
+            NewReaction::class,
+        ];
     }
 
     /**

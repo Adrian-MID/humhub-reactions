@@ -2,6 +2,8 @@
 
 namespace humhub\modules\humhubreactions\components;
 
+use humhub\modules\humhubreactions\activities\Reacted;
+use humhub\modules\humhubreactions\components\ReactionNotificationService;
 use humhub\modules\humhubreactions\models\Reaction;
 use humhub\modules\humhubreactions\models\forms\ConfigureForm;
 use Yii;
@@ -150,11 +152,7 @@ class ReactionService
             return null;
         }
 
-        $existing = Reaction::findOne([
-            'object_model' => $objectModel,
-            'object_id' => $objectId,
-            'created_by' => $userId,
-        ]);
+        $existing = static::findUserReaction($objectModel, $objectId, $userId);
 
         if ($existing !== null && $existing->emoji_key === $emojiKey)
         {
@@ -165,16 +163,66 @@ class ReactionService
 
         if ($existing === null)
         {
-            $existing = new Reaction([
-                'object_model' => $objectModel,
-                'object_id' => $objectId,
-            ]);
+            $existing = static::createReaction($objectModel, $objectId);
         }
 
+        $isNew = $existing->isNewRecord;
         $existing->emoji_key = $emojiKey;
-        $existing->save();
+
+        if (!static::saveReaction($existing))
+        {
+            return null;
+        }
+
+        if ($isNew)
+        {
+            try
+            {
+                static::recordReactionActivity($existing);
+                static::notifyReactionCreated($existing);
+            }
+            catch (\Throwable $exception)
+            {
+                Yii::error(
+                    'Failed to process new reaction activity or notification: ' . $exception->getMessage(),
+                    'humhub-reactions',
+                );
+            }
+        }
 
         return $emojiKey;
+    }
+
+    protected static function findUserReaction(string $objectModel, int $objectId, int $userId): ?Reaction
+    {
+        return Reaction::findOne([
+            'object_model' => $objectModel,
+            'object_id' => $objectId,
+            'created_by' => $userId,
+        ]);
+    }
+
+    protected static function createReaction(string $objectModel, int $objectId): Reaction
+    {
+        return new Reaction([
+            'object_model' => $objectModel,
+            'object_id' => $objectId,
+        ]);
+    }
+
+    protected static function saveReaction(Reaction $reaction): bool
+    {
+        return (bool) $reaction->save();
+    }
+
+    protected static function notifyReactionCreated(Reaction $reaction): void
+    {
+        ReactionNotificationService::notify($reaction);
+    }
+
+    protected static function recordReactionActivity(Reaction $reaction): void
+    {
+        Reacted::instance()->about($reaction)->create();
     }
 
     private static function cacheKey(string $objectModel, int $objectId): string

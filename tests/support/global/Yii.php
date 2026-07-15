@@ -13,6 +13,14 @@ class Yii
         return $message;
     }
 
+    public static function warning(string $message, string $category = 'application'): void
+    {
+    }
+
+    public static function error(string $message, string $category = 'application'): void
+    {
+    }
+
     /**
      * @param class-string|array<string, mixed> $type
      */

@@ -7,6 +7,8 @@ Add emoji reactions to HumHub posts and comments.
 - Hover-to-pick emoji reactions on posts and comments (Like, Love, Haha, Wow, Sad, Angry by default)
 - Reaction summary with stacked emoji icons and total count
 - One reaction per user. Clicking the same emoji again removes it
+- Web and email notifications when someone reacts to your post or comment
+- Reactions in HumHub mail summary digests (daily, weekly, etc.)
 - Optional replacement of HumHub's default Like button
 - Admin settings to enable reactions and choose which emoji are available
 - Works with HumHub stream entries and nested comments
@@ -33,7 +35,7 @@ curl -fsSL https://raw.githubusercontent.com/Adrian-MID/humhub-reactions/main/mo
 
 ```bash
 cd /path/to/humhub/protected/modules
-composer require adrian-mid/humhub-reactions:^1.0
+composer require adrian-mid/humhub-reactions:^1.1
 php ../yii migrate/up --includeModuleModules=1
 php ../yii cache/flush-all
 ```
@@ -57,6 +59,10 @@ For a developer-oriented walkthrough of the architecture, see [HOW_IT_WORKS.md](
 The module hooks into HumHub's wall entry and comment link areas. When a user hovers the **React** button, a floating emoji bar appears (Facebook-style). Selecting an emoji stores one reaction per user per post or comment.
 
 Reaction counts are shown above the action links as overlapping emoji badges with a total count. Clicking the summary opens a modal listing everyone who reacted.
+
+When someone adds a new reaction to a post or comment, HumHub sends notifications the same way it does for comments: an in-app alert and an optional email to followers who have reaction notifications enabled. Users can manage this under *Account Settings → Notifications → Reactions*. Changing an existing reaction to a different emoji does not send another notification.
+
+Reactions also appear in HumHub's mail summary digest (hourly, daily, weekly, or monthly), alongside comments and likes. Users can include or exclude them under the *Activities* checkboxes in their mail summary settings.
 
 ## Why this module has its own emoji catalog
 

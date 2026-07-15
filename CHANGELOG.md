@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+## [1.1.0] - 2026-07-15
+
+### Added
+
+- Web and email notifications when someone reacts to a post or comment
+- Reactions in HumHub mail summary digests
+
 ## [1.0.0] - 2026-07-07
 
 ### Added

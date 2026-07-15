@@ -3,10 +3,12 @@
 namespace humhub\modules\humhubreactions\models;
 
 use humhub\components\behaviors\PolymorphicRelation;
+use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\humhubreactions\components\ReactionService;
 use Yii;
 use yii\db\ActiveRecord;
+use yii\helpers\Url;
 
 /**
  * @property int $id
@@ -80,6 +82,37 @@ class Reaction extends ContentAddonActiveRecord
         $this->flushCache();
 
         parent::afterSave($insert, $changedAttributes);
+    }
+
+    /**
+     * Returns the content record reactions should notify about, e.g. the parent post.
+     */
+    public function getReactedRecord(): ?ContentActiveRecord
+    {
+        try
+        {
+            $record = $this->getContent()->getPolymorphicRelation();
+
+            return $record instanceof ContentActiveRecord ? $record : null;
+        }
+        catch (\Throwable)
+        {
+            return null;
+        }
+    }
+
+    /**
+     * @param bool|string $scheme
+     */
+    public function getUrl($scheme = true): string
+    {
+        $source = $this->getSource();
+        if ($source !== null && method_exists($source, 'getUrl'))
+        {
+            return (string) $source->getUrl($scheme);
+        }
+
+        return (string) $this->content->getUrl($scheme);
     }
 
     /**
