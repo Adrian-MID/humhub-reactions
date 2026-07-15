@@ -268,7 +268,7 @@ class Events extends BaseObject
             return false;
         }
 
-        if (!$object instanceof ContentActiveRecord && !$object instanceof ContentAddonActiveRecord)
+        if (!$object instanceof ContentActiveRecord)
         {
             return false;
         }

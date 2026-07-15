@@ -24,6 +24,10 @@ class Yii
     public static function createObject($type, array $params = []): object
     {
     }
+
+    public static function getAlias(string $path): string
+    {
+    }
 }
 
 if (!defined('YII_DEBUG'))

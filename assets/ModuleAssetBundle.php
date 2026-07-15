@@ -38,20 +38,23 @@ abstract class ModuleAssetBundle extends AssetBundle
 
     protected function syncPublishedAssets(): void
     {
-        if ($this->sourcePath === null || !is_dir($this->sourcePath)) {
+        if ($this->sourcePath === null || !is_dir($this->sourcePath))
+        {
             return;
         }
 
         $assetManager = Yii::$app->assetManager;
         $publishedPath = $assetManager->getPublishedPath($this->sourcePath);
 
-        if ($publishedPath === false) {
+        if ($publishedPath === false)
+        {
             $this->publishOptions['forceCopy'] = true;
 
             return;
         }
 
-        if (!$this->hasNewerSourceAssets($publishedPath)) {
+        if (!$this->hasNewerSourceAssets($publishedPath))
+        {
             return;
         }
 
@@ -72,15 +75,18 @@ abstract class ModuleAssetBundle extends AssetBundle
      */
     protected function hasNewerSourceAssets(string $publishedPath): bool
     {
-        foreach ($this->getAssetFiles() as $asset) {
+        foreach ($this->getAssetFiles() as $asset)
+        {
             $sourceFile = $this->sourcePath . DIRECTORY_SEPARATOR . $asset;
             $publishedFile = $publishedPath . DIRECTORY_SEPARATOR . $asset;
 
-            if (!is_file($sourceFile)) {
+            if (!is_file($sourceFile))
+            {
                 continue;
             }
 
-            if (!is_file($publishedFile) || filemtime($sourceFile) > filemtime($publishedFile)) {
+            if (!is_file($publishedFile) || filemtime($sourceFile) > filemtime($publishedFile))
+            {
                 return true;
             }
         }
@@ -93,10 +99,12 @@ abstract class ModuleAssetBundle extends AssetBundle
      */
     protected function removePublishedAssets(string $publishedPath): void
     {
-        foreach ($this->getAssetFiles() as $asset) {
+        foreach ($this->getAssetFiles() as $asset)
+        {
             $publishedFile = $publishedPath . DIRECTORY_SEPARATOR . $asset;
 
-            if (is_file($publishedFile)) {
+            if (is_file($publishedFile))
+            {
                 @unlink($publishedFile);
             }
         }

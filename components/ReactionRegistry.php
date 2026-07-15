@@ -82,7 +82,7 @@ class ReactionRegistry
                 'key' => $reaction['key'],
                 'emoji' => $reaction['emoji'],
                 'label' => $reaction['label'],
-                'sortOrder' => $reaction['sortOrder'] ?? $sortOrder,
+                'sortOrder' => $reaction['sortOrder'],
             ];
             $sortOrder += 10;
         }

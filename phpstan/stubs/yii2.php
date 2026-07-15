@@ -305,6 +305,13 @@ namespace yii\web;
 
 class AssetManager extends \yii\base\Component
 {
+    /**
+     * @return string|false
+     */
+    public function getPublishedPath(string $path)
+    {
+    }
+
     public function clear(): void
     {
     }
@@ -343,6 +350,11 @@ namespace yii\db;
 
 class ActiveRecord extends \yii\base\BaseObject
 {
+    public bool $isNewRecord = true;
+
+    public function refresh(): void
+    {
+    }
 }
 
 namespace yii\helpers;

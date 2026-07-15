@@ -218,9 +218,228 @@ class ContentActiveRecord extends \humhub\components\ActiveRecord
     /** @var object|null */
     public $content;
 
+    /** @var \humhub\modules\user\models\User|null */
+    public $owner;
+
     public function getUniqueId(): string
     {
         return 'test-object';
+    }
+
+    /**
+     * @param bool $asArray
+     * @return int|array<int, int>|string|null
+     */
+    public function getPrimaryKey($asArray = false)
+    {
+        return 1;
+    }
+}
+
+class ContentAddonActiveRecord extends ContentActiveRecord
+{
+    /** @var object|null */
+    public $user;
+
+    /**
+     * @return ContentActiveRecord|ContentAddonActiveRecord|null
+     */
+    public function getSource()
+    {
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed> $changedAttributes
+     */
+    public function afterSave($insert, $changedAttributes)
+    {
+        return true;
+    }
+
+    public function beforeDelete(): bool
+    {
+        return true;
+    }
+}
+
+namespace humhub\modules\user\models;
+
+class User extends \humhub\components\ActiveRecord
+{
+    public int $id = 0;
+}
+
+namespace humhub\modules\notification\components;
+
+class NotificationCategory
+{
+    public string $id = '';
+}
+
+class BaseNotification extends \humhub\components\SocialActivity
+{
+    public $moduleId = '';
+
+    public $viewName = '';
+
+    public int $groupCount = 0;
+
+    /** @var array<string, mixed>|null */
+    public $payload = null;
+
+    /** @var object */
+    public $record;
+
+    /** @var object */
+    public $originator;
+
+    /** @var object */
+    public $source;
+
+    /**
+     * @return static
+     */
+    public static function instance()
+    {
+        return new static();
+    }
+
+    /**
+     * @return $this
+     */
+    public function from($originator)
+    {
+        $this->originator = $originator;
+
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function about($source)
+    {
+        $this->source = $source;
+
+        return $this;
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return $this
+     */
+    public function payload($payload)
+    {
+        $this->payload = $payload;
+
+        return $this;
+    }
+
+    public function sendBulk($query): void
+    {
+    }
+
+    public function getGroupKey(): ?string
+    {
+        return null;
+    }
+
+    public function getMailSubject(): string
+    {
+        return '';
+    }
+
+    public function html(): string
+    {
+        return '';
+    }
+
+    public function getUrl(): string
+    {
+        return '';
+    }
+
+    protected function category(): ?NotificationCategory
+    {
+        return null;
+    }
+
+    public function getContentInfo($record, bool $link = false): string
+    {
+        return 'content';
+    }
+
+    public function getGroupUserDisplayNames(bool $html = true): string
+    {
+        return 'users';
+    }
+
+    public function getSpace(): ?object
+    {
+        return null;
+    }
+}
+
+namespace humhub\components;
+
+class SocialActivity
+{
+    public function getTitle(): string
+    {
+        return '';
+    }
+
+    public function getDescription(): string
+    {
+        return '';
+    }
+}
+
+namespace humhub\modules\activity\interfaces;
+
+interface ConfigurableActivityInterface
+{
+    public function getTitle();
+
+    public function getDescription();
+}
+
+namespace humhub\modules\activity\components;
+
+class BaseActivity extends \humhub\components\SocialActivity
+{
+    public $moduleId = '';
+
+    public $viewName = '';
+
+    /** @var object */
+    public $source;
+
+    /**
+     * @return static
+     */
+    public static function instance()
+    {
+        return new static();
+    }
+
+    /**
+     * @return $this
+     */
+    public function about(object $source)
+    {
+        $this->source = $source;
+
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function create()
+    {
+        return $this;
     }
 }
 

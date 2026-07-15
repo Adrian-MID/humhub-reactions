@@ -88,7 +88,8 @@ class ConfigureForm extends Model
         $this->enabled = (bool) $settings['enabled'];
         $this->replaceLike = (bool) $settings['replaceLike'];
         $this->reactions = $settings['reactions'];
-        $this->reactionsJson = json_encode($this->reactions);
+        $encoded = json_encode($this->reactions);
+        $this->reactionsJson = $encoded === false ? '[]' : $encoded;
     }
 
     public function save(): bool
@@ -210,7 +211,7 @@ class ConfigureForm extends Model
             return [];
         }
 
-        return ReactionRegistry::normaliseReactions($decoded);
+        return ReactionRegistry::normaliseReactions(self::decodeReactionList($decoded));
     }
 
     /**
@@ -249,7 +250,46 @@ class ConfigureForm extends Model
         $decoded = json_decode($this->reactionsJson, true);
         if (is_array($decoded))
         {
-            $this->reactions = ReactionRegistry::normaliseReactions($decoded);
+            $this->reactions = ReactionRegistry::normaliseReactions(self::decodeReactionList($decoded));
         }
+    }
+
+    /**
+     * @param array<mixed, mixed> $decoded
+     * @return list<array{key?: string, emoji?: string, label?: string, sortOrder?: int}>
+     */
+    private static function decodeReactionList(array $decoded): array
+    {
+        $reactions = [];
+
+        foreach ($decoded as $reaction)
+        {
+            if (!is_array($reaction))
+            {
+                continue;
+            }
+
+            $entry = [];
+            if (isset($reaction['key']) && is_string($reaction['key']))
+            {
+                $entry['key'] = $reaction['key'];
+            }
+            if (isset($reaction['emoji']) && is_string($reaction['emoji']))
+            {
+                $entry['emoji'] = $reaction['emoji'];
+            }
+            if (isset($reaction['label']) && is_string($reaction['label']))
+            {
+                $entry['label'] = $reaction['label'];
+            }
+            if (isset($reaction['sortOrder']) && is_int($reaction['sortOrder']))
+            {
+                $entry['sortOrder'] = $reaction['sortOrder'];
+            }
+
+            $reactions[] = $entry;
+        }
+
+        return $reactions;
     }
 }

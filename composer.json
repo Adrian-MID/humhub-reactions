@@ -1,6 +1,7 @@
 {
     "name": "adrian-mid/humhub-reactions",
     "description": "Add Facebook-style emoji reactions to HumHub posts and comments.",
+    "version": "1.1.0",
     "type": "humhub-module",
     "keywords": ["humhub", "humhub-module", "reactions", "emoji", "like"],
     "license": "GPL-3.0-or-later",
