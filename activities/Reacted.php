@@ -12,11 +12,13 @@ class Reacted extends BaseActivity implements ConfigurableActivityInterface
 {
     /**
      * @inheritdoc
+     * @var string
      */
     public $moduleId = 'humhub-reactions';
 
     /**
      * @inheritdoc
+     * @var string
      */
     public $viewName = 'reacted';
 

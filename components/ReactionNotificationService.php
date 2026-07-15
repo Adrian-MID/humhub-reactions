@@ -5,6 +5,7 @@ namespace humhub\modules\humhubreactions\components;
 use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\humhubreactions\models\Reaction;
 use humhub\modules\humhubreactions\notifications\NewReaction;
+use humhub\modules\user\components\ActiveQueryUser;
 use humhub\modules\user\models\User;
 use Yii;
 
@@ -38,9 +39,9 @@ class ReactionNotificationService
     }
 
     /**
-     * @param object $followerQuery
+     * @param ActiveQueryUser|array<int, User> $followerQuery
      */
-    protected static function dispatchNewReactionNotification(User $originator, Reaction $reaction, $followerQuery): void
+    protected static function dispatchNewReactionNotification(User $originator, Reaction $reaction, ActiveQueryUser|array $followerQuery): void
     {
         NewReaction::instance()
             ->from($originator)

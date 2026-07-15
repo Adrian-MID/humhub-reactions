@@ -375,6 +375,10 @@ class AssetBundle extends \yii\web\AssetBundle
     /** @var bool */
     public $appendTimestamp;
 
+    public function init(): void
+    {
+    }
+
     /**
      * @param \yii\web\View|\humhub\modules\ui\view\components\View $view
      * @return static
@@ -458,6 +462,8 @@ class ActiveRecord extends \yii\base\Model
     /** @var int|string|null */
     public $id;
 
+    public bool $isNewRecord = true;
+
     /** @var mixed */
     public $source;
 
@@ -465,6 +471,10 @@ class ActiveRecord extends \yii\base\Model
     public $user;
 
     public function hasAttribute(string $name): bool
+    {
+    }
+
+    public function refresh(): void
     {
     }
 
@@ -523,6 +533,16 @@ class PolymorphicRelation extends \yii\base\Component
 }
 
 namespace humhub\libs;
+
+class EmojiMap
+{
+    /**
+     * @return array<string, string>
+     */
+    public static function getData(): array
+    {
+    }
+}
 
 class BasePermission extends \yii\base\BaseObject
 {
@@ -587,6 +607,16 @@ class ContentAddonActiveRecord extends ContentActiveRecord
 {
     /** @var \humhub\modules\user\models\User|null */
     public $user;
+
+    /** @var bool */
+    protected $updateContentStreamSort = true;
+
+    /** @var bool */
+    protected $automaticContentFollowing = true;
+
+    public function getContent(): \humhub\modules\content\models\Content
+    {
+    }
 
     /**
      * @return ContentActiveRecord|ContentAddonActiveRecord|null
@@ -711,7 +741,7 @@ namespace humhub\modules\notification\components;
 
 class NotificationCategory
 {
-    public string $id = '';
+    public $id = '';
 
     public function getDescription(): string
     {
@@ -724,9 +754,9 @@ class NotificationCategory
 
 class BaseNotification extends \humhub\components\SocialActivity
 {
-    public string $moduleId = '';
+    public $moduleId = '';
 
-    public string $viewName = '';
+    public $viewName = '';
 
     public int $groupCount = 0;
 
@@ -772,7 +802,7 @@ class BaseNotification extends \humhub\components\SocialActivity
     }
 
     /**
-     * @param ActiveQueryUser|array<int, \humhub\modules\user\models\User> $query
+     * @param \humhub\modules\user\components\ActiveQueryUser|array<int, \humhub\modules\user\models\User> $query
      */
     public function sendBulk($query): void
     {
@@ -826,6 +856,9 @@ namespace humhub\components;
 
 class SocialActivity
 {
+    public $moduleId;
+
+    public $viewName = 'default.php';
     /**
      * @return $this
      */
@@ -969,6 +1002,13 @@ class ActiveQuery extends \yii\base\Component
      * @return $this
      */
     public function where($condition)
+    {
+    }
+
+    /**
+     * @return $this
+     */
+    public function andWhere($condition)
     {
     }
 

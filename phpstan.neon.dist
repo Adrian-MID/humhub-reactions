@@ -10,6 +10,7 @@ parameters:
         - views
         - widgets/views
         - notifications/views
+        - activities/views
         - phpstan
         - tests
         - migrations

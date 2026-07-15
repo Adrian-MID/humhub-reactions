@@ -166,7 +166,7 @@ class EmojiCatalog
         {
             foreach (EmojiMap::getData() as $name => $emoji)
             {
-                if (!is_string($emoji) || isset($catalog[$emoji]))
+                if (isset($catalog[$emoji]))
                 {
                     continue;
                 }

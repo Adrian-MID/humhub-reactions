@@ -7,6 +7,7 @@ use humhub\modules\content\components\ContentActiveRecord;
 use humhub\modules\humhubreactions\components\ReactionRegistry;
 use humhub\modules\humhubreactions\models\Reaction;
 use humhub\modules\notification\components\BaseNotification;
+use humhub\modules\notification\components\NotificationCategory;
 use Yii;
 
 /**
@@ -21,18 +22,20 @@ class NewReaction extends BaseNotification
 
     /**
      * @inheritdoc
+     * @var string
      */
     public $moduleId = 'humhub-reactions';
 
     /**
      * @inheritdoc
+     * @var string
      */
     public $viewName = 'newReaction';
 
     /**
      * @inheritdoc
      */
-    public function category()
+    protected function category(): ?NotificationCategory
     {
         return new ReactionNotificationCategory();
     }
@@ -40,7 +43,7 @@ class NewReaction extends BaseNotification
     /**
      * @inheritdoc
      */
-    public function getGroupKey()
+    public function getGroupKey(): ?string
     {
         $model = $this->getReactedRecord();
 
@@ -49,7 +52,13 @@ class NewReaction extends BaseNotification
             return null;
         }
 
-        return $model::class . '-' . $model->getPrimaryKey();
+        $primaryKey = $model->getPrimaryKey();
+        if ($primaryKey === null || is_array($primaryKey))
+        {
+            return $model::class;
+        }
+
+        return $model::class . '-' . (string) $primaryKey;
     }
 
     /**

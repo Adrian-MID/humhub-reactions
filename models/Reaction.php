@@ -26,11 +26,13 @@ class Reaction extends ContentAddonActiveRecord
 {
     /**
      * @inheritdoc
+     * @var bool
      */
     protected $updateContentStreamSort = false;
 
     /**
      * @inheritdoc
+     * @var bool
      */
     protected $automaticContentFollowing = false;
 
@@ -76,6 +78,7 @@ class Reaction extends ContentAddonActiveRecord
     /**
      * @param bool $insert
      * @param array<string, mixed> $changedAttributes
+     * @return void
      */
     public function afterSave($insert, $changedAttributes)
     {
@@ -93,7 +96,7 @@ class Reaction extends ContentAddonActiveRecord
         {
             $record = $this->getContent()->getPolymorphicRelation();
 
-            return $record instanceof ContentActiveRecord ? $record : null;
+            return $record;
         }
         catch (\Throwable)
         {
@@ -109,10 +112,18 @@ class Reaction extends ContentAddonActiveRecord
         $source = $this->getSource();
         if ($source !== null && method_exists($source, 'getUrl'))
         {
-            return (string) $source->getUrl($scheme);
+            $url = $source->getUrl($scheme);
+
+            return is_string($url) ? $url : '';
         }
 
-        return (string) $this->content->getUrl($scheme);
+        $content = $this->content;
+        if ($content === null)
+        {
+            return '';
+        }
+
+        return $content->getUrl($scheme);
     }
 
     /**

@@ -10,6 +10,10 @@ class ReactionNotificationCategory extends NotificationCategory
     /**
      * @inheritdoc
      */
+    /**
+     * @inheritdoc
+     * @var string
+     */
     public $id = 'reactions';
 
     /**
