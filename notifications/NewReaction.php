@@ -4,10 +4,12 @@ namespace humhub\modules\humhubreactions\notifications;
 
 use humhub\helpers\Html;
 use humhub\modules\content\components\ContentActiveRecord;
+use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\humhubreactions\components\ReactionRegistry;
 use humhub\modules\humhubreactions\models\Reaction;
 use humhub\modules\notification\components\BaseNotification;
 use humhub\modules\notification\components\NotificationCategory;
+use humhub\modules\user\models\User;
 use Yii;
 
 /**
@@ -74,7 +76,7 @@ class NewReaction extends BaseNotification
         $space = $this->getSpace();
         $user = $this->record->user;
         $contentRecord = $this->getReactedRecord();
-        $owner = $contentRecord?->owner;
+        $owner = $this->getReactedOwner();
 
         if ($contentRecord === null || $owner === null)
         {
@@ -125,7 +127,7 @@ class NewReaction extends BaseNotification
         $space = $this->getSpace();
         $user = $this->record->user;
         $contentRecord = $this->getReactedRecord();
-        $owner = $contentRecord?->owner;
+        $owner = $this->getReactedOwner();
 
         if ($contentRecord === null || $owner === null)
         {
@@ -197,9 +199,9 @@ class NewReaction extends BaseNotification
     }
 
     /**
-     * The reacted content record, e.g. a post.
+     * The reacted content record, e.g. a post or comment.
      */
-    public function getReactedRecord(): ?ContentActiveRecord
+    public function getReactedRecord(): ContentActiveRecord|ContentAddonActiveRecord|null
     {
         return $this->source->getReactedRecord();
     }
@@ -210,6 +212,26 @@ class NewReaction extends BaseNotification
     public function getUrl(): string
     {
         return (string) $this->source->getUrl();
+    }
+
+    private function getReactedOwner(): ?User
+    {
+        $record = $this->getReactedRecord();
+        if ($record === null)
+        {
+            return null;
+        }
+
+        if ($record instanceof ContentActiveRecord)
+        {
+            $owner = $record->owner ?? null;
+
+            return $owner instanceof User ? $owner : null;
+        }
+
+        $author = $record->user ?? null;
+
+        return $author instanceof User ? $author : null;
     }
 
     private function getReactionEmoji(): string

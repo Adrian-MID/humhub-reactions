@@ -236,10 +236,37 @@ class ContentActiveRecord extends \humhub\components\ActiveRecord
     }
 }
 
-class ContentAddonActiveRecord extends ContentActiveRecord
+class ContentAddonActiveRecord extends \humhub\components\ActiveRecord
 {
     /** @var object|null */
+    public $content;
+
+    /** @var object|null */
     public $user;
+
+    public function getUniqueId(): string
+    {
+        return 'test-addon';
+    }
+
+    /**
+     * @param bool $asArray
+     * @return int|array<int, int>|string|null
+     */
+    public function getPrimaryKey($asArray = false)
+    {
+        return 1;
+    }
+
+    public function getContent(): object
+    {
+        if ($this->content === null)
+        {
+            throw new \Exception('Could not find content of addon!');
+        }
+
+        return $this->content;
+    }
 
     /**
      * @return ContentActiveRecord|ContentAddonActiveRecord|null
