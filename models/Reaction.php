@@ -88,20 +88,18 @@ class Reaction extends ContentAddonActiveRecord
     }
 
     /**
-     * Returns the content record reactions should notify about, e.g. the parent post.
+     * Returns the record that was reacted to, e.g. a post or comment.
      */
-    public function getReactedRecord(): ?ContentActiveRecord
+    public function getReactedRecord(): ContentActiveRecord|ContentAddonActiveRecord|null
     {
-        try
-        {
-            $record = $this->getContent()->getPolymorphicRelation();
+        $source = $this->getSource();
 
-            return $record;
-        }
-        catch (\Throwable)
+        if ($source instanceof ContentActiveRecord || $source instanceof ContentAddonActiveRecord)
         {
-            return null;
+            return $source;
         }
+
+        return null;
     }
 
     /**

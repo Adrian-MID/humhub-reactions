@@ -3,8 +3,11 @@
 namespace humhub\modules\humhubreactions\tests\unit;
 
 use humhub\modules\comment\widgets\CommentEntryLinks;
+use humhub\modules\content\components\ContentActiveRecord;
+use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\content\widgets\WallEntryLinks;
 use humhub\modules\humhubreactions\Events;
+use humhub\modules\humhubreactions\tests\support\TestCommentObject;
 use humhub\modules\humhubreactions\tests\support\TestContentObject;
 use humhub\modules\humhubreactions\tests\TestCase;
 use humhub\modules\humhubreactions\widgets\ReactionButton;
@@ -52,9 +55,12 @@ class EventsTest extends TestCase
         self::assertSame([], $links->widgets);
     }
 
-    public function testRegistersCommentReactionButton(): void
+    public function testRegistersCommentReactionButtonForContentAddonRecord(): void
     {
-        $object = new TestContentObject();
+        $object = new TestCommentObject();
+        self::assertInstanceOf(ContentAddonActiveRecord::class, $object);
+        self::assertNotInstanceOf(ContentActiveRecord::class, $object);
+
         $links = new CommentEntryLinks();
         $links->object = $object;
 

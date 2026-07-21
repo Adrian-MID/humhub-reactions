@@ -603,10 +603,13 @@ class ContentActiveRecord extends \humhub\components\ActiveRecord
     }
 }
 
-class ContentAddonActiveRecord extends ContentActiveRecord
+class ContentAddonActiveRecord extends \humhub\components\ActiveRecord
 {
     /** @var \humhub\modules\user\models\User|null */
-    public $user;
+    public $user = null;
+
+    /** @var \humhub\modules\content\models\Content|null */
+    public $content;
 
     /** @var bool */
     protected $updateContentStreamSort = true;
@@ -615,6 +618,18 @@ class ContentAddonActiveRecord extends ContentActiveRecord
     protected $automaticContentFollowing = true;
 
     public function getContent(): \humhub\modules\content\models\Content
+    {
+    }
+
+    public function getUniqueId(): string
+    {
+    }
+
+    /**
+     * @param bool $asArray
+     * @return int|array<int, int>|string|null
+     */
+    public function getPrimaryKey($asArray = false)
     {
     }
 

@@ -3,6 +3,7 @@
 namespace humhub\modules\humhubreactions\tests\unit;
 
 use humhub\modules\humhubreactions\tests\TestCase;
+use humhub\modules\humhubreactions\tests\support\TestCommentObject;
 use humhub\modules\humhubreactions\tests\support\TestablePost;
 use humhub\modules\humhubreactions\tests\support\TestableReactionService;
 
@@ -73,5 +74,13 @@ class ReactionServiceNotificationTest extends TestCase
 
         self::assertSame(2, TestableReactionService::$notifyCount);
         self::assertSame(2, TestableReactionService::$activityCount);
+    }
+
+    public function testToggleReactionNotifiesForCommentReaction(): void
+    {
+        TestableReactionService::toggleReaction(TestCommentObject::class, 99, 5, 'thumbs_up');
+
+        self::assertSame(1, TestableReactionService::$notifyCount);
+        self::assertSame(1, TestableReactionService::$activityCount);
     }
 }

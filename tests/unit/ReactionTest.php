@@ -3,56 +3,52 @@
 namespace humhub\modules\humhubreactions\tests\unit;
 
 use humhub\modules\content\components\ContentActiveRecord;
-use humhub\modules\humhubreactions\models\Reaction;
+use humhub\modules\content\components\ContentAddonActiveRecord;
 use humhub\modules\humhubreactions\tests\TestCase;
+use humhub\modules\humhubreactions\tests\support\TestCommentObject;
 use humhub\modules\humhubreactions\tests\support\TestContentObject;
+use humhub\modules\humhubreactions\tests\support\TestablePost;
+use humhub\modules\humhubreactions\tests\support\TestableReaction;
+use humhub\modules\humhubreactions\tests\support\TestReactionContent;
 
 class ReactionTest extends TestCase
 {
-    public function testGetReactedRecordReturnsPostFromContent(): void
+    public function testGetReactedRecordReturnsPostWhenReactionTargetsPost(): void
     {
         $post = new TestContentObject();
         $post->id = 42;
 
         $reaction = new TestableReaction();
-        $reaction->testContent = new TestReactionContent($post);
+        $reaction->testSource = $post;
 
         self::assertSame($post, $reaction->getReactedRecord());
     }
 
-    public function testGetReactedRecordReturnsNullWhenContentIsUnavailable(): void
+    public function testGetReactedRecordReturnsNullWhenSourceIsUnavailable(): void
     {
         $reaction = new TestableReaction();
-        $reaction->testContent = null;
+        $reaction->testSource = null;
 
         self::assertNull($reaction->getReactedRecord());
     }
-}
 
-class TestableReaction extends Reaction
-{
-    public ?TestReactionContent $testContent = null;
-
-    public function getContent()
+    public function testGetReactedRecordReturnsCommentWhenReactionTargetsComment(): void
     {
-        if ($this->testContent === null)
-        {
-            throw new \Exception('Missing content');
-        }
+        $post = new TestablePost(42);
+        $comment = new TestCommentObject();
+        $comment->id = 99;
+        $comment->testContent = new TestReactionContent($post);
 
-        return $this->testContent;
-    }
-}
+        $reaction = new TestableReaction([
+            'object_model' => TestCommentObject::class,
+            'object_id' => 99,
+            'emoji_key' => 'thumbs_up',
+        ]);
+        $reaction->testSource = $comment;
 
-class TestReactionContent
-{
-    public function __construct(
-        private readonly ContentActiveRecord $record,
-    ) {
-    }
-
-    public function getPolymorphicRelation(): ContentActiveRecord
-    {
-        return $this->record;
+        $reactedRecord = $reaction->getReactedRecord();
+        self::assertSame($comment, $reactedRecord);
+        self::assertInstanceOf(ContentAddonActiveRecord::class, $reactedRecord);
+        self::assertNotInstanceOf(ContentActiveRecord::class, $reactedRecord);
     }
 }

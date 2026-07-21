@@ -6,6 +6,7 @@ use humhub\modules\humhubreactions\components\ReactionNotificationService;
 use humhub\modules\humhubreactions\tests\TestCase;
 use humhub\modules\humhubreactions\tests\support\CapturingReactionNotificationService;
 use humhub\modules\humhubreactions\tests\support\TestBehaviorOnlyPost;
+use humhub\modules\humhubreactions\tests\support\TestCommentObject;
 use humhub\modules\humhubreactions\tests\support\TestablePost;
 use humhub\modules\humhubreactions\tests\support\TestableReaction;
 use humhub\modules\humhubreactions\tests\support\TestFollowerQuery;
@@ -32,6 +33,7 @@ class ReactionNotificationServiceTest extends TestCase
             'emoji_key' => 'thumbs_up',
             'created_by' => 7,
         ]);
+        $reaction->testSource = $post;
         $reaction->testContent = new TestReactionContent($post);
         $reaction->user = $originator;
 
@@ -46,6 +48,32 @@ class ReactionNotificationServiceTest extends TestCase
         self::assertSame(42, $dispatch['query']->postId);
     }
 
+    public function testNotifyDispatchesWhenReactionTargetsComment(): void
+    {
+        $post = new TestablePost(42);
+        $comment = new TestCommentObject();
+        $comment->id = 99;
+        $comment->testContent = new TestReactionContent($post);
+        $originator = new User();
+        $originator->id = 7;
+
+        $reaction = new TestableReaction([
+            'object_model' => TestCommentObject::class,
+            'object_id' => 99,
+            'emoji_key' => 'thumbs_up',
+            'created_by' => 7,
+        ]);
+        $reaction->testSource = $comment;
+        $reaction->testContent = new TestReactionContent($post);
+        $reaction->user = $originator;
+
+        CapturingReactionNotificationService::notify($reaction);
+
+        self::assertCount(1, CapturingReactionNotificationService::$dispatches);
+        self::assertSame(42, CapturingReactionNotificationService::$dispatches[0]['query']->postId);
+        self::assertSame($comment, $reaction->getReactedRecord());
+    }
+
     public function testNotifyUsesFollowerQueryFromReactedPost(): void
     {
         $post = new TestablePost(99);
@@ -53,6 +81,7 @@ class ReactionNotificationServiceTest extends TestCase
         $reaction = new TestableReaction([
             'emoji_key' => 'red_heart',
         ]);
+        $reaction->testSource = $post;
         $reaction->testContent = new TestReactionContent($post);
         $reaction->user = new User();
 
@@ -83,6 +112,7 @@ class ReactionNotificationServiceTest extends TestCase
         $reaction = new TestableReaction([
             'emoji_key' => 'thumbs_up',
         ]);
+        $reaction->testSource = $post;
         $reaction->testContent = new TestReactionContent($post);
 
         CapturingReactionNotificationService::notify($reaction);
@@ -98,6 +128,7 @@ class ReactionNotificationServiceTest extends TestCase
         $reaction = new TestableReaction([
             'emoji_key' => 'thumbs_up',
         ]);
+        $reaction->testSource = $post;
         $reaction->testContent = new TestReactionContent($post);
         $reaction->user = new User();
 

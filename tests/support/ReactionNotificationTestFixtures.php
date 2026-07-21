@@ -28,6 +28,8 @@ class TestableReaction extends Reaction
 
     public ?TestReactionContent $testContent = null;
 
+    public ?object $testSource = null;
+
     /** @var User|null */
     public $testUser = null;
 
@@ -83,7 +85,7 @@ class TestableReaction extends Reaction
     {
     }
 
-    public function getContent()
+    public function getContent(): object
     {
         if ($this->testContent === null)
         {
@@ -91,6 +93,14 @@ class TestableReaction extends Reaction
         }
 
         return $this->testContent;
+    }
+
+    /**
+     * @return object|null
+     */
+    public function getSource()
+    {
+        return $this->testSource;
     }
 
     /**
